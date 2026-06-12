@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast — Weather Monitor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">SkyCast</span>
+      </div>
+      <nav class="nav">
+        <a href="#" class="nav-link active">Monitor</a>
+        <a href="#" class="nav-link">Forecast</a>
+        <a href="#" class="nav-link">Alerts</a>
+        <a href="#" class="nav-link">Map</a>
+      </nav>
+      <div class="header-right">
+        <span id="live-clock" class="live-clock"></span>
+        <button class="btn-theme" id="themeToggle" title="Toggle theme">☽</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Bar -->
+  <section class="search-section">
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="cityInput" placeholder="Search city, zip code, or coordinates…" autocomplete="off" />
+        <button id="searchBtn" class="search-btn">Search</button>
+      </div>
+      <div id="searchError" class="search-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main" id="mainContent">
+
+    <!-- Primary Weather Card -->
+    <section class="hero-card" id="heroCard">
+      <div class="hero-left">
+        <div class="location-line">
+          <span class="pin">⌖</span>
+          <span id="cityName" class="city-name">— Loading —</span>
+          <span id="countryCode" class="country-tag"></span>
+        </div>
+        <div class="condition-row">
+          <span id="weatherIcon" class="weather-icon-xl">⛅</span>
+          <div class="temp-block">
+            <span id="tempValue" class="temp-value">--</span>
+            <span class="temp-unit">°C</span>
+          </div>
+        </div>
+        <p id="conditionText" class="condition-text">Partly Cloudy</p>
+        <p id="feelsLike" class="feels-like">Feels like --°C</p>
+      </div>
+      <div class="hero-right">
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <span class="stat-label">Humidity</span>
+            <span class="stat-val" id="humidity">--%</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Wind</span>
+            <span class="stat-val" id="windSpeed">-- km/h</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Pressure</span>
+            <span class="stat-val" id="pressure">-- hPa</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Visibility</span>
+            <span class="stat-val" id="visibility">-- km</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">UV Index</span>
+            <span class="stat-val" id="uvIndex">--</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Dew Point</span>
+            <span class="stat-val" id="dewPoint">--°C</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sun Times Bar -->
+    <section class="sun-bar">
+      <div class="sun-item">
+        <span class="sun-label">Sunrise</span>
+        <span class="sun-icon">↑</span>
+        <span id="sunrise" class="sun-time">--:--</span>
+      </div>
+      <div class="sun-track">
+        <div class="sun-progress" id="sunProgress"></div>
+        <span class="sun-dot" id="sunDot">☀</span>
+      </div>
+      <div class="sun-item right">
+        <span class="sun-label">Sunset</span>
+        <span class="sun-icon">↓</span>
+        <span id="sunset" class="sun-time">--:--</span>
+      </div>
+    </section>
+
+    <!-- 5-Day Forecast -->
+    <section class="forecast-section">
+      <h2 class="section-title">5-Day Forecast</h2>
+      <div class="forecast-row" id="forecastRow">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Hourly Temp Chart -->
+    <section class="chart-section">
+      <h2 class="section-title">24-Hour Temperature</h2>
+      <div class="chart-wrap">
+        <canvas id="tempChart"></canvas>
+      </div>
+    </section>
+
+    <!-- AQI + Wind Panel -->
+    <section class="bottom-panels">
+      <div class="panel aqi-panel">
+        <h3 class="panel-title">Air Quality</h3>
+        <div class="aqi-display">
+          <div class="aqi-gauge" id="aqiGauge">
+            <svg viewBox="0 0 120 70" class="gauge-svg">
+              <path d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="var(--gauge-track)" stroke-width="10" stroke-linecap="round"/>
+              <path id="aqiArc" d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/>
+            </svg>
+            <div class="aqi-number" id="aqiNumber">--</div>
+          </div>
+          <div class="aqi-info">
+            <p class="aqi-level" id="aqiLevel">—</p>
+            <p class="aqi-desc" id="aqiDesc">Search a city to load air quality data.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel wind-panel">
+        <h3 class="panel-title">Wind Compass</h3>
+        <div class="compass-wrap">
+          <div class="compass" id="compass">
+            <div class="compass-rose">
+              <span class="dir n">N</span>
+              <span class="dir s">S</span>
+              <span class="dir e">E</span>
+              <span class="dir w">W</span>
+            </div>
+            <div class="compass-needle" id="compassNeedle">▲</div>
+          </div>
+          <div class="wind-details">
+            <p><span class="wd-label">Speed</span> <span id="windSpeedDetail" class="wd-val">-- km/h</span></p>
+            <p><span class="wd-label">Direction</span> <span id="windDirDetail" class="wd-val">--°</span></p>
+            <p><span class="wd-label">Gust</span> <span id="windGust" class="wd-val">-- km/h</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>SkyCast Weather Monitor</span>
+    <span class="footer-sep">·</span>
+    <span>Data via <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a></span>
+    <span class="footer-sep">·</span>
+    <span id="lastUpdated" class="last-updated">Last updated: —</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
